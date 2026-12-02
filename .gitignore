@@ -1,0 +1,14 @@
+﻿# Git ignore rules
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.spec
+*.exe
+*.app
+*.dmg
+raw_images/
+raw_images_processed/
+*_processed/
+.DS_Store
+Thumbs.db

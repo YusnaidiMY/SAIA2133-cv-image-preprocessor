@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAIA 2133 — Computer Vision Image Preprocessor (Browser Edition)</title>
+  <style>
+    :root {
+      --navy: #1B365D;
+      --navy-dark: #102442;
+      --teal: #0F766E;
+      --teal-light: #CCFBF1;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --border: #CBD5E1;
+      --text: #1E293B;
+      --muted: #64748B;
+      --accent: #2563EB;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      padding: 18px 28px;
+      border-bottom: 4px solid var(--teal);
+    }
+    header .course-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #5EEAD4;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: #CBD5E1;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 20px auto;
+      padding: 0 18px 40px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+    @media (max-width: 920px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+      color: var(--navy);
+      border-bottom: 2px solid #E2E8F0;
+      padding-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dropzone {
+      border: 2px dashed #94A3B8;
+      border-radius: 8px;
+      background: #F8FAFC;
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--teal);
+      background: #F0FDFA;
+    }
+    .dropzone p {
+      margin: 0 0 10px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .dropzone small {
+      display: block;
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 0.8rem;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover:not(:disabled) {
+      background: #F1F5F9;
+      border-color: #94A3B8;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+      font-size: 0.96rem;
+      padding: 11px 18px;
+      width: 100%;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--navy-dark);
+    }
+    .btn-teal {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+    }
+    .btn-teal:hover:not(:disabled) {
+      background: #0D5E58;
+    }
+    .radio-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+    .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+    }
+    .radio-item input[type="number"] {
+      width: 72px;
+      padding: 3px 6px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.86rem;
+    }
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .form-row label {
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    select {
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      background: #fff;
+      min-width: 260px;
+    }
+    .aspect-strip {
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: #EFF6FF;
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      font-size: 0.86rem;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .progress-wrap {
+      margin-top: 12px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), #10B981);
+      transition: width 0.12s ease;
+    }
+    .status-text {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--teal);
+    }
+    .preview-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .preview-pane {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #0F172A;
+      padding: 8px;
+      text-align: center;
+    }
+    .preview-pane span {
+      display: block;
+      font-size: 0.78rem;
+      color: #CBD5E1;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .preview-pane canvas {
+      max-width: 100%;
+      max-height: 230px;
+      border-radius: 4px;
+      background: #1E293B;
+    }
+    .log-box {
+      margin-top: 10px;
+      background: #0F172A;
+      color: #E2E8F0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      padding: 10px;
+      border-radius: 6px;
+      height: 155px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .badge {
+      background: var(--teal-light);
+      color: var(--teal);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="course-tag">SAIA 2133 — Computer Vision &nbsp;|&nbsp; Faculty of Artificial Intelligence, UTM</div>
+    <h1>Computer Vision Dataset Resizer &amp; Color Converter (Browser Edition)</h1>
+    <p>100% Offline &amp; Cross-Platform (Windows, macOS, Linux) — No Python or library installation required.</p>
+  </header>
+
+  <div class="container">
+    <!-- Left Column: Controls -->
+    <div>
+      <div class="card">
+        <h2>1. Select Raw Smartphone Images <span class="badge" id="fileCountBadge">0 files</span></h2>
+        <div class="dropzone" id="dropzone">
+          <p>Drag &amp; drop your raw smartphone photos here</p>
+          <div class="btn-row">
+            <button type="button" class="btn-teal" id="btnSelectFiles">Select Image Files...</button>
+            <button type="button" id="btnSelectFolder">Select Entire Folder...</button>
+            <button type="button" id="btnClearFiles">Clear</button>
+          </div>
+          <small>Supports JPEG (.jpg), PNG (.png), WebP, and BMP. Runs 100% locally in your browser—no images are uploaded online.</small>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" multiple hidden />
+        <input type="file" id="folderInput" accept="image/*" webkitdirectory directory multiple hidden />
+      </div>
+
+      <div class="card">
+        <h2>2. Target Image Resolution</h2>
+        <div class="radio-grid" id="sizeOptions">
+          <label class="radio-item">
+            <input type="radio" name="sizeMode" value="640x640" checked />
+            <span><strong>640 &times; 640 px</strong> &mdash; Standard YOLO Object Detection</span>
+          </label>
+          <label class="radio-item">
+            <input type="radio" name="sizeMode" value="224x224" />
+            <span><strong>224 &times; 224 px</strong> &mdash; Standard CNN Classification (ResNet / MobileNet)</span>
+          </label>
+          <label class="radio-item">
+            <input type="radio" name="sizeMode" value="1024_edge" />
+            <span><strong>1024 px Longest Edge</strong> &mdash; Preserves aspect ratio, high detail</span>
+          </label>
+          <label class="radio-item">
+            <input type="radio" name="sizeMode" value="custom_wh" />
+            <span><strong>Custom W &times; H:</strong></span>
+            W: <input type="number" id="customW" value="512" min="8" max="8192" disabled />
+            H: <input type="number" id="customH" value="512" min="8" max="8192" disabled />
+          </label>
+          <label class="radio-item">
+            <input type="radio" name="sizeMode" value="custom_edge" />
+            <span><strong>Custom Longest Edge:</strong></span>
+            Max px: <input type="number" id="customEdge" value="800" min="8" max="8192" disabled />
+          </label>
+          <label class="radio-item">
+            <input type="radio" name="sizeMode" value="none" />
+            <span><strong>No Resize</strong> &mdash; Keep original smartphone dimensions</span>
+          </label>
+        </div>
+
+        <div class="aspect-strip" id="aspectStrip">
+          <strong>Aspect Ratio Mode (W &times; H):</strong>
+          <label><input type="radio" name="aspectMode" value="letterbox" checked /> Letterbox / Gray Pad (Recommended)</label>
+          <label><input type="radio" name="aspectMode" value="stretch" /> Direct Stretch</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Color Conversion &amp; Output Format</h2>
+        <div class="form-row">
+          <label for="convSelect">Color / Type Conversion:</label>
+          <select id="convSelect">
+            <option value="rgb">Keep Original (RGB Color)</option>
+            <option value="gray">Color &rarr; Grayscale (Luminance)</option>
+            <option value="gray_to_rgb">Grayscale &rarr; Color (3-Channel RGB)</option>
+            <option value="binary_otsu">Color/Grayscale &rarr; Binary (Otsu Automatic Threshold)</option>
+            <option value="binary_manual">Color/Grayscale &rarr; Binary (Manual Fixed Threshold)</option>
+            <option value="binary_to_gray">Binary &rarr; Grayscale (8-Bit)</option>
+          </select>
+        </div>
+
+        <div class="form-row" id="threshRow" style="display:none;">
+          <label for="threshRange">Manual Threshold (0&ndash;255):</label>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <input type="range" id="threshRange" min="0" max="255" value="127" />
+            <input type="number" id="threshNum" min="0" max="255" value="127" style="width:65px; padding:4px;" />
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-bottom:0;">
+          <label>Output File Format:</label>
+          <div style="display:flex; gap:16px;">
+            <label style="font-weight:400;"><input type="radio" name="outFmt" value="image/jpeg" checked /> JPEG (.jpg &mdash; compact, standard)</label>
+            <label style="font-weight:400;"><input type="radio" name="outFmt" value="image/png" /> PNG (.png &mdash; lossless, best for binary)</label>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="btnProcess" disabled>
+        Process All Images &amp; Download ZIP Archive
+      </button>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="status-text" id="statusText">Ready. Select or drop your smartphone images to start.</div>
+    </div>
+
+    <!-- Right Column: Live Preview & Log -->
+    <div>
+      <div class="card">
+        <h2>Live Visual Preview (Sample Image)</h2>
+        <div class="form-row" style="margin-bottom:6px;">
+          <label for="previewSelect" style="font-size:0.82rem; color:var(--muted);">Preview File:</label>
+          <select id="previewSelect" style="min-width:200px; font-size:0.82rem; padding:4px 8px;" disabled>
+            <option>No images loaded</option>
+          </select>
+        </div>
+        <div class="preview-box">
+          <div class="preview-pane">
+            <span id="origMeta">Original: &mdash;</span>
+            <canvas id="origCanvas" width="260" height="200"></canvas>
+          </div>
+          <div class="preview-pane">
+            <span id="procMeta">Processed: &mdash;</span>
+            <canvas id="procCanvas" width="260" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Processing Log</h2>
+        <div class="log-box" id="logBox">Waiting for input files...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Pure-JS Zero-Dependency ZIP Archive Builder (Store mode + CRC32)
+    // =========================================================================
+    const CRC_TABLE = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[i] = c >>> 0;
+      }
+      return table;
+    })();
+
+    function crc32(uint8) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < uint8.length; i++) {
+        crc = CRC_TABLE[(crc ^ uint8[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function buildZipBlob(entries) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      const now = new Date();
+      const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+      const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+
+      for (const entry of entries) {
+        const nameBytes = encoder.encode(entry.name);
+        const data = entry.data;
+        const crc = crc32(data);
+        const size = data.length;
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034B50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, dosTime, true);
+        lv.setUint16(12, dosDate, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, data);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014B50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, dosTime, true);
+        cv.setUint16(14, dosDate, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + size;
+      }
+
+      const centralSize = centralParts.reduce((acc, p) => acc + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054B50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+    }
+
+    // =========================================================================
+    // Image Processing & Otsu Thresholding Engine
+    // =========================================================================
+    let selectedFiles = [];
+
+    const fileInput = document.getElementById("fileInput");
+    const folderInput = document.getElementById("folderInput");
+    const dropzone = document.getElementById("dropzone");
+    const fileCountBadge = document.getElementById("fileCountBadge");
+    const previewSelect = document.getElementById("previewSelect");
+    const btnProcess = document.getElementById("btnProcess");
+    const progressBar = document.getElementById("progressBar");
+    const statusText = document.getElementById("statusText");
+    const logBox = document.getElementById("logBox");
+
+    function logMsg(msg) {
+      logBox.textContent += "\n" + msg;
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function setFiles(fileList) {
+      const valid = Array.from(fileList).filter(f =>
+        f.type.startsWith("image/") || /\.(jpg|jpeg|png|webp|bmp)$/i.test(f.name)
+      );
+      valid.sort((a, b) => a.name.localeCompare(b.name));
+      selectedFiles = valid;
+      fileCountBadge.textContent = `${selectedFiles.length} file${selectedFiles.length === 1 ? "" : "s"}`;
+      btnProcess.disabled = selectedFiles.length === 0;
+
+      previewSelect.innerHTML = "";
+      if (selectedFiles.length === 0) {
+        previewSelect.disabled = true;
+        previewSelect.innerHTML = "<option>No images loaded</option>";
+        logBox.textContent = "No supported image files selected.";
+        return;
+      }
+
+      previewSelect.disabled = false;
+      selectedFiles.forEach((f, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = f.name;
+        previewSelect.appendChild(opt);
+      });
+
+      logBox.textContent = `Loaded ${selectedFiles.length} image(s). Ready to preview or batch process.`;
+      statusText.textContent = `${selectedFiles.length} image(s) ready.`;
+      updatePreview();
+    }
+
+    document.getElementById("btnSelectFiles").addEventListener("click", () => fileInput.click());
+    document.getElementById("btnSelectFolder").addEventListener("click", () => folderInput.click());
+    document.getElementById("btnClearFiles").addEventListener("click", () => {
+      fileInput.value = "";
+      folderInput.value = "";
+      setFiles([]);
+    });
+
+    fileInput.addEventListener("change", e => setFiles(e.target.files));
+    folderInput.addEventListener("change", e => setFiles(e.target.files));
+
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) setFiles(e.dataTransfer.files);
+    });
+
+    document.querySelectorAll('input[name="sizeMode"]').forEach(rb => {
+      rb.addEventListener("change", () => {
+        const mode = document.querySelector('input[name="sizeMode"]:checked').value;
+        document.getElementById("customW").disabled = mode !== "custom_wh";
+        document.getElementById("customH").disabled = mode !== "custom_wh";
+        document.getElementById("customEdge").disabled = mode !== "custom_edge";
+        const isWH = ["640x640", "224x224", "custom_wh"].includes(mode);
+        document.getElementById("aspectStrip").style.opacity = isWH ? "1" : "0.45";
+        document.querySelectorAll('input[name="aspectMode"]').forEach(a => a.disabled = !isWH);
+        updatePreview();
+      });
+    });
+
+    document.querySelectorAll('input[name="aspectMode"], #customW, #customH, #customEdge').forEach(el => {
+      el.addEventListener("change", updatePreview);
+    });
+
+    const convSelect = document.getElementById("convSelect");
+    const threshRow = document.getElementById("threshRow");
+    const threshRange = document.getElementById("threshRange");
+    const threshNum = document.getElementById("threshNum");
+
+    convSelect.addEventListener("change", () => {
+      threshRow.style.display = convSelect.value === "binary_manual" ? "flex" : "none";
+      updatePreview();
+    });
+    threshRange.addEventListener("input", () => { threshNum.value = threshRange.value; updatePreview(); });
+    threshNum.addEventListener("input", () => { threshRange.value = threshNum.value; updatePreview(); });
+    previewSelect.addEventListener("change", updatePreview);
+
+    function computeOtsuThreshold(grayArray) {
+      const hist = new Int32Array(256);
+      for (let i = 0; i < grayArray.length; i++) hist[grayArray[i]]++;
+
+      const total = grayArray.length;
+      let sum = 0;
+      for (let t = 0; t < 256; t++) sum += t * hist[t];
+
+      let sumB = 0, wB = 0, wF = 0;
+      let maxVar = 0, threshold = 127;
+
+      for (let t = 0; t < 256; t++) {
+        wB += hist[t];
+        if (wB === 0) continue;
+        wF = total - wB;
+        if (wF === 0) break;
+
+        sumB += t * hist[t];
+        const mB = sumB / wB;
+        const mF = (sum - sumB) / wF;
+        const varBetween = wB * wF * (mB - mF) * (mB - mF);
+        if (varBetween > maxVar) {
+          maxVar = varBetween;
+          threshold = t;
+        }
+      }
+      return threshold;
+    }
+
+    function getProcessingConfig() {
+      const sizeMode = document.querySelector('input[name="sizeMode"]:checked').value;
+      const aspectMode = document.querySelector('input[name="aspectMode"]:checked').value;
+      const convMode = convSelect.value;
+      const threshVal = Math.max(0, Math.min(255, parseInt(threshNum.value, 10) || 127));
+      const outMime = document.querySelector('input[name="outFmt"]:checked').value;
+
+      let targetW = null, targetH = null, maxEdge = null;
+      if (sizeMode === "640x640") { targetW = 640; targetH = 640; }
+      else if (sizeMode === "224x224") { targetW = 224; targetH = 224; }
+      else if (sizeMode === "1024_edge") { maxEdge = 1024; }
+      else if (sizeMode === "custom_wh") {
+        targetW = Math.max(8, parseInt(document.getElementById("customW").value, 10) || 512);
+        targetH = Math.max(8, parseInt(document.getElementById("customH").value, 10) || 512);
+      } else if (sizeMode === "custom_edge") {
+        maxEdge = Math.max(8, parseInt(document.getElementById("customEdge").value, 10) || 800);
+      }
+
+      return { sizeMode, targetW, targetH, maxEdge, aspectMode, convMode, threshVal, outMime };
+    }
+
+    async function loadBitmapOriented(file) {
+      if (typeof createImageBitmap === "function") {
+        try {
+          return await createImageBitmap(file, { imageOrientation: "from-image" });
+        } catch (_) {}
+      }
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = err => { URL.revokeObjectURL(url); reject(err); };
+        img.src = url;
+      });
+    }
+
+    function renderProcessedCanvas(sourceImg, cfg) {
+      const srcW = sourceImg.width;
+      const srcH = sourceImg.height;
+      let outW = srcW, outH = srcH;
+      let drawX = 0, drawY = 0, drawW = srcW, drawH = srcH;
+
+      if (cfg.maxEdge) {
+        const scale = cfg.maxEdge / Math.max(srcW, srcH);
+        outW = Math.round(srcW * scale);
+        outH = Math.round(srcH * scale);
+        drawW = outW;
+        drawH = outH;
+      } else if (cfg.targetW && cfg.targetH) {
+        outW = cfg.targetW;
+        outH = cfg.targetH;
+        if (cfg.aspectMode === "letterbox") {
+          const scale = Math.min(outW / srcW, outH / srcH);
+          drawW = Math.round(srcW * scale);
+          drawH = Math.round(srcH * scale);
+          drawX = Math.floor((outW - drawW) / 2);
+          drawY = Math.floor((outH - drawH) / 2);
+        } else {
+          drawW = outW;
+          drawH = outH;
+        }
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+
+      if (cfg.targetW && cfg.targetH && cfg.aspectMode === "letterbox") {
+        ctx.fillStyle = "rgb(114, 114, 114)";
+        ctx.fillRect(0, 0, outW, outH);
+      }
+
+      ctx.drawImage(sourceImg, drawX, drawY, drawW, drawH);
+
+      if (cfg.convMode !== "rgb") {
+        const imgData = ctx.getImageData(0, 0, outW, outH);
+        const data = imgData.data;
+        const pixelCount = outW * outH;
+        const grayBuf = new Uint8Array(pixelCount);
+
+        for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+          grayBuf[p] = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+        }
+
+        if (cfg.convMode === "gray" || cfg.convMode === "gray_to_rgb" || cfg.convMode === "binary_to_gray") {
+          for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+            const g = grayBuf[p];
+            data[i] = g;
+            data[i + 1] = g;
+            data[i + 2] = g;
+          }
+        } else if (cfg.convMode === "binary_otsu" || cfg.convMode === "binary_manual") {
+          const cutoff = cfg.convMode === "binary_otsu" ? computeOtsuThreshold(grayBuf) : cfg.threshVal;
+          for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+            const bin = grayBuf[p] > cutoff ? 255 : 0;
+            data[i] = bin;
+            data[i + 1] = bin;
+            data[i + 2] = bin;
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      return canvas;
+    }
+
+    async function updatePreview() {
+      if (selectedFiles.length === 0) return;
+      const idx = parseInt(previewSelect.value, 10) || 0;
+      const file = selectedFiles[idx];
+      if (!file) return;
+
+      try {
+        const bmp = await loadBitmapOriented(file);
+        const cfg = getProcessingConfig();
+        const procCanvas = renderProcessedCanvas(bmp, cfg);
+
+        const origC = document.getElementById("origCanvas");
+        origC.width = bmp.width;
+        origC.height = bmp.height;
+        origC.getContext("2d").drawImage(bmp, 0, 0);
+        document.getElementById("origMeta").textContent = `Original: ${bmp.width} × ${bmp.height} px`;
+
+        const dispC = document.getElementById("procCanvas");
+        dispC.width = procCanvas.width;
+        dispC.height = procCanvas.height;
+        dispC.getContext("2d").drawImage(procCanvas, 0, 0);
+        document.getElementById("procMeta").textContent = `Processed: ${procCanvas.width} × ${procCanvas.height} px`;
+      } catch (err) {
+        logMsg(`[Preview Error] ${file.name}: ${err.message}`);
+      }
+    }
+
+    btnProcess.addEventListener("click", async () => {
+      if (selectedFiles.length === 0) return;
+      btnProcess.disabled = true;
+      progressBar.style.width = "0%";
+      logBox.textContent = `Starting batch processing of ${selectedFiles.length} image(s)...`;
+
+      const cfg = getProcessingConfig();
+      const ext = cfg.outMime === "image/png" ? ".png" : ".jpg";
+      const zipEntries = [];
+      const usedNames = new Set();
+
+      for (let i = 0; i < selectedFiles.length; i++) {
+        const file = selectedFiles[i];
+        try {
+          const bmp = await loadBitmapOriented(file);
+          const canvas = renderProcessedCanvas(bmp, cfg);
+
+          const blob = await new Promise(res => canvas.toBlob(res, cfg.outMime, 0.95));
+          const arrBuf = await blob.arrayBuffer();
+
+          const baseName = file.name.replace(/\.[^/.]+$/, "");
+          let outName = `${baseName}${ext}`;
+          let counter = 1;
+          while (usedNames.has(outName)) {
+            outName = `${baseName}_${counter++}${ext}`;
+          }
+          usedNames.add(outName);
+
+          zipEntries.push({ name: outName, data: new Uint8Array(arrBuf) });
+
+          if ((i + 1) % 10 === 0 || i + 1 === selectedFiles.length) {
+            logMsg(`[${i + 1}/${selectedFiles.length}] Processed: ${outName} (${canvas.width}x${canvas.height})`);
+          }
+        } catch (err) {
+          logMsg(`[ERROR] Failed on ${file.name}: ${err.message}`);
+        }
+
+        const pct = Math.round(((i + 1) / selectedFiles.length) * 100);
+        progressBar.style.width = `${pct}%`;
+        statusText.textContent = `Processing ${i + 1} of ${selectedFiles.length} images...`;
+        await new Promise(r => setTimeout(r, 0));
+      }
+
+      statusText.textContent = "Packaging ZIP archive...";
+      const zipBlob = buildZipBlob(zipEntries);
+      const downloadUrl = URL.createObjectURL(zipBlob);
+      const a = document.createElement("a");
+      a.href = downloadUrl;
+      a.download = "SAIA2133_processed_dataset.zip";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(downloadUrl), 5000);
+
+      logMsg("--------------------------------------------------");
+      logMsg(`Done! Downloaded SAIA2133_processed_dataset.zip (${zipEntries.length} files).`);
+      statusText.textContent = `Complete! Processed ${zipEntries.length}/${selectedFiles.length} images.`;
+      btnProcess.disabled = false;
+    });
+  </script>
+</body>
+</html>
